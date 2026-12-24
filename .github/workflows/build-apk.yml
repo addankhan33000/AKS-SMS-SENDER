@@ -3,28 +3,48 @@ name: Build AKS SMS SENDER APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Setup Gradle Wrapper if missing
+          java-version: "17"
+          distribution: "temurin"
+          cache: "gradle"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          build-tools: "35.0.0"
+
+      - name: Ensure Gradle Wrapper exists
         run: |
-          if [ ! -f ./gradlew ]; then
+          if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.9 --distribution-type bin
           fi
-          chmod +x gradlew
+          chmod +x ./gradlew
+
       - name: Build Debug APK
+        env:
+          TEXTBEE_API_KEY: ${{ secrets.TEXTBEE_API_KEY }}
+          TEXTBEE_DEVICE_ID: ${{ secrets.TEXTBEE_DEVICE_ID }}
+          TEXTBEE_BASE_URL: ${{ secrets.TEXTBEE_BASE_URL }}
         run: ./gradlew assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: AKS-SMS-SENDER-debug
           path: app/build/outputs/apk/debug/app-debug.apk

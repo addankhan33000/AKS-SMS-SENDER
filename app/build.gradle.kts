@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val textBeeApiKey = (System.getenv("TEXTBEE_API_KEY") ?: "").replace("\"", "\\\"")
+val textBeeDeviceId = (System.getenv("TEXTBEE_DEVICE_ID") ?: "6b2d00147522d04abed9dac2").replace("\"", "\\\"")
+val textBeeBaseUrl = (System.getenv("TEXTBEE_BASE_URL") ?: "https://api.textbee.dev/api/v1").replace("\"", "\\\"")
+
 android {
     namespace = "com.aks.smssender"
     compileSdk = 35
@@ -14,10 +18,15 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "TEXTBEE_API_KEY", "\"$textBeeApiKey\"")
+        buildConfigField("String", "TEXTBEE_DEVICE_ID", "\"$textBeeDeviceId\"")
+        buildConfigField("String", "TEXTBEE_BASE_URL", "\"$textBeeBaseUrl\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
